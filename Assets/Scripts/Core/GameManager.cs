@@ -49,10 +49,4 @@ public class GameManager : MonoBehaviour
 
         Money += amount;
     }
-
-    private void OnShowTransactionHistory(InputAction.CallbackContext context)
-    {
-        Debug.LogError("OnShowTransactionHistory!!!!!!!!");
-        transactionPanel.SetActive(transactionPanel.activeInHierarchy);
-    }
 }

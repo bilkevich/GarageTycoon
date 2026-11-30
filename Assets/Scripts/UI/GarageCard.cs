@@ -7,6 +7,7 @@ namespace UI
     public class GarageCard : MonoBehaviour
     {
         [Header("UI")] [SerializeField] private TMP_Text garageNameText;
+        [SerializeField] private TMP_Text cooperativeNameText;
         [SerializeField] private TMP_Text garageInfoText;
 
         private GarageData garageData;
@@ -20,12 +21,13 @@ namespace UI
                 GarageManager.Instance.GetRuntimeData(garage.id);
             
             garageNameText.text = garage.garageName;
+            cooperativeNameText.text = garage.cooperative.cooperativeName;
             var purchasePrice = GarageValuation.GetPurchasePrice(garage);
             garageInfoText.text =
                 $"Area: {garage.area:0} m²\n" +
                 $"Condition: {runtimeData.CurrentCondition * 100:0}%\n" +
-                $"Price: ${purchasePrice:N0}\n" +
-                $"Rent: ${garage.monthlyRent:N0}/month";
+                $"Asking Price: ${purchasePrice:N0}\n" +
+                $"Max Rent: ${garage.monthlyRent:N0}/month";
         }
 
         public void OnViewClicked()

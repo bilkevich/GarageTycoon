@@ -22,6 +22,8 @@ namespace UI
         [SerializeField] private RepairObject repairPrefab;
         [SerializeField] private Transform contentParent;
         [SerializeField] private List<RepairObject> repairObjectsList = new List<RepairObject>();
+        [SerializeField] private GarageManagementUI managementUI;
+        
         private GarageData currentGarage;
         private GarageRuntimeData currRuntimeData;
 
@@ -32,6 +34,15 @@ namespace UI
             currRuntimeData =
                 GarageManager.Instance.GetRuntimeData(garage.id);
             
+            SetInfoText(garage);
+            
+            UpdateOwnershipUI(currRuntimeData);
+            
+            gameObject.SetActive(true);
+        }
+
+        private void SetInfoText(GarageData garage)
+        {
             float marketValue =
                 GarageValuation.GetPossibleValue(currRuntimeData.Data);
 
@@ -42,23 +53,13 @@ namespace UI
 
             GetDealRate(priceDifference);
             titleText.text = garage.garageName;
-            
             infoText.text =
                 $"Area: {garage.area:0} m²\n" +
                 $"Condition: {currRuntimeData.CurrentCondition * 100:0}%\n" +
                 $"Purchase Price: ${purchasePrice:N0}\n" +
                 $"Market Value: ${marketValue:N0}\n" +
-                $"Rent: ${garage.monthlyRent*currRuntimeData.CurrentCondition:N0}/month\n" +
+                $"Current Rent Potential: ${garage.monthlyRent*currRuntimeData.CurrentCondition:N0}/month\n" +
                 $"{GetDealRate(priceDifference)}";
-
-            UpdateOwnershipUI(currRuntimeData);
-
-            Debug.Log(
-                $"{garage.garageName} | Purchase: ${purchasePrice:N0} | " +
-                $"Market: ${marketValue:N0} | Difference: {priceDifference:P0}"
-            );
-            
-            gameObject.SetActive(true);
         }
 
         private string GetDealRate(float priceDifference)
@@ -83,21 +84,11 @@ namespace UI
         //update info after we complete repair
         public void UpdateSellText()
         {
-            sellText.text = $"SELL : {GarageValuation.GetSellPrice(currRuntimeData, currRuntimeData.Data):0}";
+            sellText.text = $"SELL : {Mathf.RoundToInt(GarageValuation.GetSellPrice(currRuntimeData, currRuntimeData.Data))}";
             var purchasePrice = GarageValuation.GetPurchasePrice(currRuntimeData.Data);
-            buyText.text = $"BUY : {purchasePrice:0}";
-
-            float marketValue =
-                GarageValuation.GetPossibleValue(currRuntimeData.Data);
-            float priceDifference =
-                (marketValue - purchasePrice) / marketValue;
-            infoText.text =
-                $"Area: {currRuntimeData.Data.area:0} m²\n" +
-                $"Condition: {currRuntimeData.CurrentCondition * 100:0}%\n" +
-                /*$"Purchase Price: ${purchasePrice:N0}\n" +*/
-                $"Market Value: ${marketValue:N0}\n" +
-                $"Rent: ${currRuntimeData.Data.monthlyRent * currRuntimeData.CurrentCondition:N0}/month\n" +
-                $"{GetDealRate(priceDifference)}";
+            buyText.text = $"BUY : {Mathf.RoundToInt(purchasePrice)}";
+            
+            SetInfoText(currRuntimeData.Data);
         }
 
         public void BuyGarage()
@@ -113,8 +104,10 @@ namespace UI
 
             GarageRuntimeData runtimeData =
                 GarageManager.Instance.GetRuntimeData(currentGarage.id);
-
+            
             UpdateOwnershipUI(runtimeData);
+            
+            managementUI.RefreshList();
         }
 
         public void RentGarage()
@@ -142,9 +135,9 @@ namespace UI
             buyButton.SetActive(!isOwned);
             rentButton.SetActive(isOwned && !isRented);
             sellButton.SetActive(isOwned);
-            sellText.text = $"Sell {GarageValuation.GetSellPrice(runtimeData, runtimeData.Data)}";
+            sellText.text = $"Sell {Mathf.RoundToInt(GarageValuation.GetSellPrice(runtimeData, runtimeData.Data))}";
             var purchasePrice = GarageValuation.GetPurchasePrice(currRuntimeData.Data);
-            buyText.text = $"BUY : {purchasePrice}";
+            buyText.text = $"BUY : {Mathf.RoundToInt(purchasePrice)}";
             ownedText.SetActive(isOwned);
             rentedText.SetActive(isRented);
             ShowRepairList(runtimeData, isOwned);

@@ -16,4 +16,4 @@ MonoBehaviour:
   baseCost: 500
   costPerSquareMeter: 15
   conditionIncrease: 0.2
-  repairingTime: 6
+  repairingTime: 180

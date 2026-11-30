@@ -43,6 +43,12 @@ namespace UI
             {
                 repairButton.gameObject.SetActive(false);
                 timerText.gameObject.SetActive(false);
+                
+                foreach (var obj in repairUIInfo)
+                {
+                    obj.SetActive(true);
+                }
+                
                 return;
             }
 
