@@ -23,7 +23,8 @@ namespace UI
         [SerializeField] private Transform contentParent;
         [SerializeField] private List<RepairObject> repairObjectsList = new List<RepairObject>();
         [SerializeField] private GarageManagementUI managementUI;
-        
+        [SerializeField] private int inspectPrice;
+        [SerializeField] private TMP_Text inspectText;
         private GarageData currentGarage;
         private GarageRuntimeData currRuntimeData;
 
@@ -43,6 +44,7 @@ namespace UI
 
         private void SetInfoText(GarageData garage)
         {
+            inspectText.text = $"INSPECT : {inspectPrice}";
             float marketValue =
                 GarageValuation.GetPossibleValue(currRuntimeData.Data);
 
@@ -186,6 +188,17 @@ namespace UI
             UpdateOwnershipUI(runtimeData);
             
             managementUI.RefreshList();
+        }
+
+        public void InspectGarage()
+        {
+            if (GameManager.Instance.TrySpendMoney(inspectPrice))
+            {
+                GarageRuntimeData runtimeData =
+                    GarageManager.Instance.GetRuntimeData(currentGarage.id);
+            
+                ShowRepairList(runtimeData, true);
+            }
         }
 
         private void ClearRepairObj()
