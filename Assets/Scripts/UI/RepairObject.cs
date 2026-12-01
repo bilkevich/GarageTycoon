@@ -74,6 +74,10 @@ namespace UI
             
         }
 
+        public void ClearRepair()
+        {
+            currRuntimeData.IsRepairing = false;
+        }
         private void OnRepairClicked(GarageRuntimeData runtimeData)
         {
             if (!runtimeData.TryStartRepair(repairData))

@@ -181,7 +181,22 @@ namespace UI
             GarageRuntimeData runtimeData =
                 GarageManager.Instance.GetRuntimeData(currentGarage.id);
 
+            ClearRepairObj();
+
             UpdateOwnershipUI(runtimeData);
+            
+            managementUI.RefreshList();
+        }
+
+        private void ClearRepairObj()
+        {
+            foreach (RepairObject repairObject in repairObjectsList)
+            {
+                repairObject.ClearRepair();
+                Destroy(repairObject.gameObject);
+                
+            }
+            repairObjectsList.Clear();
         }
     }
 }
